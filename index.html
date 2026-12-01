@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2Z PDF Editor - Free Online Client-Side PDF &amp; Utility Tools</title>
+  <meta name="description" content="100% free, private, client-side PDF tools—Merge, Split, Compress, OCR PDF, and utility calculators directly in your browser without uploading files. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/" />
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:title" content="A2Z PDF Editor - Fast &amp; Private Browser PDF Tools" />
+  <meta property="og:description" content="Edit, merge, split, and run OCR on PDFs securely in your browser. Zero server uploads." />
+  <meta property="og:url" content="https://a2zpdfeditor.com/" />
+  <meta property="og:type" content="website" />
+
+  <!-- JSON-LD WebSite & Organization Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "A2Z PDF Editor",
+    "url": "https://a2zpdfeditor.com/",
+    "description": "Free client-side online PDF manipulation suite and utility tools founded by Ankit.",
+    "founder": {
+      "@type": "Person",
+      "name": "Ankit"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <h1>Every PDF &amp; Utility Tool You Need, Right in Your Browser</h1>
+      <p>100% Free &bull; Zero Server Uploads &bull; Complete Privacy. Your files never leave your device.</p>
+      
+      <!-- Instant Search Filter for Tools -->
+      <div class="search-box">
+        <input type="text" id="toolSearch" placeholder="Search tools (e.g., Merge, OCR, Image to PDF, Calculator)..." aria-label="Search tools" />
+      </div>
+    </section>
+
+    <!-- Tools Grid -->
+    <section class="tools-grid" id="toolsGrid">
+      <a href="/merge-pdf" class="tool-card">
+        <div class="badge">Popular</div>
+        <h2>Merge PDF</h2>
+        <p>Combine multiple PDF documents into a single organized file in seconds.</p>
+      </a>
+
+      <a href="/split-pdf" class="tool-card">
+        <h2>Split PDF</h2>
+        <p>Extract specific pages or separate one large PDF into multiple files.</p>
+      </a>
+
+      <a href="/compress-pdf" class="tool-card">
+        <h2>Compress PDF</h2>
+        <p>Reduce PDF file size for government portals and email attachments without losing clarity.</p>
+      </a>
+
+      <a href="/ocr-pdf" class="tool-card">
+        <div class="badge new">Client-Side AI</div>
+        <h2>OCR PDF</h2>
+        <p>Extract selectable, searchable text from scanned PDFs and images locally.</p>
+      </a>
+
+      <a href="/image-to-pdf" class="tool-card">
+        <h2>Image to PDF</h2>
+        <p>Convert JPG, PNG, and WebP photos into a clean, print-ready PDF document.</p>
+      </a>
+
+      <a href="/pdf-to-image" class="tool-card">
+        <h2>PDF to Image</h2>
+        <p>Turn every PDF page into high-resolution JPG or PNG images instantly.</p>
+      </a>
+
+      <a href="/protect-pdf" class="tool-card">
+        <h2>Protect &amp; Unlock PDF</h2>
+        <p>Add password encryption to sensitive files or remove known passwords locally.</p>
+      </a>
+
+      <a href="/digit-to-word" class="tool-card">
+        <h2>Digit to Word (INR)</h2>
+        <p>Convert numbers into Indian Rupees words format for invoices, cheques, and bills.</p>
+      </a>
+    </section>
+
+    <!-- Why Client-Side Section (SEO Value) -->
+    <section class="features">
+      <h2>Why Use A2Z PDF Editor?</h2>
+      <div class="feature-row">
+        <div>
+          <h3>100% Client-Side Security</h3>
+          <p>All processing runs directly on your device using modern browser engines. Confidential documents are never uploaded to any cloud server.</p>
+        </div>
+        <div>
+          <h3>Instant Speed, No Limits</h3>
+          <p>No waiting in upload queues, no daily file limits, no watermarks, and no account registration required.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- हल्की लाइव सर्च स्क्रिप्ट -->
+  <script>
+    document.getElementById('toolSearch').addEventListener('input', function (e) {
+      const term = e.target.value.toLowerCase();
+      document.querySelectorAll('.tool-card').forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(term) ? 'flex' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>
