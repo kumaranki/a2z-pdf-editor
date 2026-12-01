@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo &amp; Signature KB Resizer Free - Compress Image to 20KB, 50KB | A2Z PDF Editor</title>
+  <meta name="description" content="Resize and compress passport photos and signatures to exact KB sizes (20KB, 50KB, 100KB) for SSC, UPSC, IBPS, and online forms locally in your browser. Zero uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/photo-resizer" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    .drop-area {
+      padding: 38px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .editor-panel { margin-top: 22px; display: none; flex-direction: column; gap: 16px; }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-btn {
+      flex: 1; min-width: 130px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); color: #e4e4e7; border: 1px solid var(--border);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: rgba(99, 102, 241, 0.25); border-color: #818cf8; color: #fff;
+    }
+    .input-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    }
+    .field-box { display: flex; flex-direction: column; gap: 6px; }
+    .field-box label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+    .field-box input {
+      padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; outline: none; width: 100%;
+    }
+    .preview-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 16px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    }
+    .preview-box img {
+      max-width: 240px; max-height: 220px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+    }
+    .size-pill {
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .primary-btn {
+      width: 100%; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .status-msg { margin-top: 8px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/image-to-pdf">Image to PDF</a>
+        <a href="/sign-pdf">e-Sign PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>Photo &amp; Signature KB Resizer</h1>
+      <p>Compress and resize passport photos &amp; signatures to exact KB limits (20KB, 50KB, 100KB) for exam and job portals.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong id="dropTitle">Tap to Select Photo or Signature Image</strong>
+        <span>Supports JPG, PNG, WebP • Exact KB Targeting • Zero Server Uploads</span>
+        <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp" hidden />
+      </div>
+
+      <div class="editor-panel" id="editorPanel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn active" data-w="413" data-h="531" data-kb="45">Passport Photo (3.5×4.5cm, ~45KB)</button>
+          <button type="button" class="preset-btn" data-w="413" data-h="177" data-kb="18">Signature (3.5×1.5cm, ~18KB)</button>
+          <button type="button" class="preset-btn" data-w="0" data-h="0" data-kb="95">Keep Original Size (&lt;100KB)</button>
+        </div>
+
+        <div class="input-grid">
+          <div class="field-box">
+            <label for="targetKb">Target Max Size (KB):</label>
+            <input type="number" id="targetKb" value="45" min="5" max="2000" />
+          </div>
+          <div class="field-box">
+            <label for="widthPx">Width (px) — 0 = Auto:</label>
+            <input type="number" id="widthPx" value="413" min="0" max="4000" />
+          </div>
+          <div class="field-box">
+            <label for="heightPx">Height (px) — 0 = Auto:</label>
+            <input type="number" id="heightPx" value="531" min="0" max="4000" />
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="processBtn">Resize &amp; Compress to Target KB</button>
+
+        <div class="preview-box" id="previewBox" style="display:none;">
+          <img id="outPreview" alt="Resized preview" />
+          <div class="size-pill" id="sizeInfo">Original: 0 KB → New: 0 KB</div>
+          <button type="button" class="primary-btn" id="downloadBtn" style="background:linear-gradient(135deg,#10b981,#059669);">Download Resized JPG</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>Government Form Photo &amp; Signature Size Converter</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Exact KB Precision</h3>
+          <p>Automatically adjusts JPEG quality to fit strict portal rules like 20KB–50KB for photos and 10KB–20KB for signatures without manual guesswork.</p>
+        </div>
+        <div>
+          <h3>100% Private on Your Device</h3>
+          <p>Your personal ID photos and signatures stay strictly inside your browser and are never uploaded to any external server.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const dropArea = document.getElementById('dropArea');
+    const dropTitle = document.getElementById('dropTitle');
+    const imgInput = document.getElementById('imgInput');
+    const editorPanel = document.getElementById('editorPanel');
+    const targetKbInput = document.getElementById('targetKb');
+    const widthPxInput = document.getElementById('widthPx');
+    const heightPxInput = document.getElementById('heightPx');
+    const processBtn = document.getElementById('processBtn');
+    const previewBox = document.getElementById('previewBox');
+    const outPreview = document.getElementById('outPreview');
+    const sizeInfo = document.getElementById('sizeInfo');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let loadedImg = null;
+    let origBytes = 0;
+    let baseName = 'photo';
+    let finalBlob = null;
+
+    dropArea.addEventListener('click', () => imgInput.click());
+    imgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      origBytes = file.size;
+      baseName = file.name.replace(/\.[^.]+$/, '');
+      dropTitle.textContent = `Selected: ${file.name} (${(origBytes / 1024).toFixed(1)} KB)`;
+
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        editorPanel.style.display = 'flex';
+        previewBox.style.display = 'none';
+        statusMsg.textContent = '';
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        widthPxInput.value = btn.dataset.w;
+        heightPxInput.value = btn.dataset.h;
+        targetKbInput.value = btn.dataset.kb;
+      });
+    });
+
+    function canvasToBlob(canvas, quality) {
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+    }
+
+    processBtn.addEventListener('click', async () => {
+      if (!loadedImg) return;
+      const maxBytes = Math.max(5, parseInt(targetKbInput.value, 10) || 45) * 1024;
+      let w = parseInt(widthPxInput.value, 10) || 0;
+      let h = parseInt(heightPxInput.value, 10) || 0;
+
+      if (w === 0 && h === 0) {
+        w = loadedImg.naturalWidth;
+        h = loadedImg.naturalHeight;
+      } else if (w === 0) {
+        w = Math.round(loadedImg.naturalWidth * (h / loadedImg.naturalHeight));
+      } else if (h === 0) {
+        h = Math.round(loadedImg.naturalHeight * (w / loadedImg.naturalWidth));
+      }
+
+      statusMsg.textContent = 'Optimizing to target KB...';
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(loadedImg, 0, 0, w, h);
+
+      let low = 0.05, high = 0.96, bestBlob = await canvasToBlob(canvas, 0.5);
+      for (let step = 0; step < 9; step++) {
+        const mid = (low + high) / 2;
+        const blob = await canvasToBlob(canvas, mid);
+        if (blob.size <= maxBytes) {
+          bestBlob = blob;
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      finalBlob = bestBlob;
+      outPreview.src = URL.createObjectURL(finalBlob);
+      sizeInfo.textContent = `Original: ${(origBytes / 1024).toFixed(1)} KB → Resized: ${(finalBlob.size / 1024).toFixed(1)} KB (${w}×${h}px)`;
+      previewBox.style.display = 'flex';
+      statusMsg.textContent = 'Ready to download!';
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!finalBlob) return;
+      const url = URL.createObjectURL(finalBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${baseName}-${Math.round(finalBlob.size / 1024)}KB.jpg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
