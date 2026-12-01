@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Sign PDF Online Free - Draw or Upload Signature on PDF | A2Z PDF Editor</title>
+  <meta name="description" content="Sign PDF documents online for free in your browser. Draw your signature with touch or mouse or upload a signature image and place it anywhere on your PDF. Zero uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/sign-pdf" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    .drop-area {
+      padding: 36px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .workspace { margin-top: 24px; display: none; flex-direction: column; gap: 20px; }
+    .step-card {
+      padding: 18px; border-radius: 14px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px;
+    }
+    .step-title { font-size: 1rem; font-weight: 700; color: #c7d2fe; }
+    .sig-tabs { display: flex; gap: 10px; }
+    .sig-tab {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .sig-tab.active { background: #6366f1; color: #fff; border-color: #818cf8; }
+    .pad-wrap {
+      background: #ffffff; border-radius: 12px; overflow: hidden; position: relative;
+      border: 2px dashed #818cf8; touch-action: none;
+    }
+    #sigPad { width: 100%; height: 160px; display: block; cursor: crosshair; }
+    .pad-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .ink-btns { display: flex; gap: 8px; align-items: center; }
+    .ink-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+    }
+    .mini-btn {
+      padding: 8px 14px; border-radius: 8px; background: rgba(255,255,255,0.08);
+      color: #fff; border: 1px solid var(--border); font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .preview-stage {
+      position: relative; display: inline-block; margin: 0 auto; max-width: 100%;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #fff;
+      cursor: crosshair;
+    }
+    #pdfCanvas { display: block; max-width: 100%; height: auto; }
+    #sigOverlay {
+      position: absolute; top: 65%; left: 55%; width: 130px; pointer-events: none;
+      border: 1.5px dashed #ec4899; background: rgba(236, 72, 153, 0.08); border-radius: 4px;
+      display: none;
+    }
+    .nav-page-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .slider-row {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .slider-row input[type="range"] { flex: 1; accent-color: #ec4899; }
+    .primary-btn {
+      width: 100%; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status-msg { margin-top: 10px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>e-Sign PDF Online</h1>
+      <p>Draw your signature with finger or mouse, tap anywhere on your PDF page to place it, and download instantly.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong id="dropTitle">1. Tap to Select PDF Document to Sign</strong>
+        <span>100% Client-Side • Your Signature &amp; PDF Never Leave Your Device</span>
+        <input type="file" id="pdfInput" accept="application/pdf" hidden />
+      </div>
+
+      <div class="workspace" id="workspace">
+        <!-- Step 2: Create Signature -->
+        <div class="step-card">
+          <div class="step-title">2. Create or Upload Your Signature</div>
+          <div class="sig-tabs">
+            <button type="button" class="sig-tab active" id="tabDraw">Draw Signature</button>
+            <button type="button" class="sig-tab" id="tabUpload">Upload Signature Image</button>
+          </div>
+
+          <div id="drawSection">
+            <div class="pad-wrap">
+              <canvas id="sigPad" width="600" height="180"></canvas>
+            </div>
+            <div class="pad-tools" style="margin-top:10px;">
+              <div class="ink-btns">
+                <span style="font-size:0.84rem; color:var(--muted);">Ink:</span>
+                <button type="button" class="ink-dot" style="background:#0f172a;" data-color="#0f172a" title="Black"></button>
+                <button type="button" class="ink-dot" style="background:#1d4ed8;" data-color="#1d4ed8" title="Blue"></button>
+                <button type="button" class="ink-dot" style="background:#be123c;" data-color="#be123c" title="Red"></button>
+              </div>
+              <button type="button" class="mini-btn" id="clearSigBtn">Clear Pad</button>
+            </div>
+          </div>
+
+          <div id="uploadSection" style="display:none;">
+            <input type="file" id="sigImgInput" accept="image/png,image/jpeg,image/webp" style="color:#fff;" />
+            <p style="font-size:0.82rem; color:var(--muted); margin-top:6px;">Tip: Transparent PNG signatures look cleanest on documents.</p>
+          </div>
+        </div>
+
+        <!-- Step 3: Place Signature on Page -->
+        <div class="step-card">
+          <div class="step-title">3. Tap Anywhere on the PDF Page to Place Signature</div>
+          <div class="nav-page-bar">
+            <button type="button" class="mini-btn" id="prevPageBtn">&larr; Prev Page</button>
+            <span id="pageIndicator" style="font-weight:700; font-size:0.92rem;">Page 1 of 1</span>
+            <button type="button" class="mini-btn" id="nextPageBtn">Next Page &rarr;</button>
+          </div>
+
+          <div style="text-align:center;">
+            <div class="preview-stage" id="previewStage">
+              <canvas id="pdfCanvas"></canvas>
+              <img id="sigOverlay" alt="Signature preview" />
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="sigSizeRange" style="font-size:0.88rem; font-weight:600;">Signature Size:</label>
+            <input type="range" id="sigSizeRange" min="60" max="260" value="135" />
+          </div>
+
+          <button type="button" class="primary-btn" id="downloadSignedBtn">Apply Signature &amp; Download PDF</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>Fast &amp; Private Electronic PDF Signing</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Touch &amp; Mouse Ready</h3>
+          <p>Sign offer letters, forms, agreements, and invoices smoothly with your finger on mobile or mouse on desktop—no printing or scanning required.</p>
+        </div>
+        <div>
+          <h3>Zero Cloud Exposure</h3>
+          <p>Your signature and document are merged directly inside your browser memory using client-side PDF technology.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const dropArea = document.getElementById('dropArea');
+    const dropTitle = document.getElementById('dropTitle');
+    const pdfInput = document.getElementById('pdfInput');
+    const workspace = document.getElementById('workspace');
+    const tabDraw = document.getElementById('tabDraw');
+    const tabUpload = document.getElementById('tabUpload');
+    const drawSection = document.getElementById('drawSection');
+    const uploadSection = document.getElementById('uploadSection');
+    const sigPad = document.getElementById('sigPad');
+    const clearSigBtn = document.getElementById('clearSigBtn');
+    const sigImgInput = document.getElementById('sigImgInput');
+    const previewStage = document.getElementById('previewStage');
+    const pdfCanvas = document.getElementById('pdfCanvas');
+    const sigOverlay = document.getElementById('sigOverlay');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const sigSizeRange = document.getElementById('sigSizeRange');
+    const downloadSignedBtn = document.getElementById('downloadSignedBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let pdfBytes = null;
+    let pdfJsDoc = null;
+    let currentPage = 1;
+    let totalPages = 1;
+    let baseFileName = 'document';
+
+    // Signature state (normalized 0..1 coordinates on current page)
+    let sigDataUrl = null;
+    let sigNormX = 0.55;
+    let sigNormY = 0.68;
+    let sigWidthPx = 135;
+
+    // Drawing pad setup
+    const padCtx = sigPad.getContext('2d');
+    padCtx.lineWidth = 3.2;
+    padCtx.lineCap = 'round';
+    padCtx.lineJoin = 'round';
+    padCtx.strokeStyle = '#0f172a';
+    let isDrawing = false;
+
+    function getPadPos(e) {
+      const rect = sigPad.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (sigPad.width / rect.width),
+        y: (clientY - rect.top) * (sigPad.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getPadPos(e);
+      padCtx.beginPath();
+      padCtx.moveTo(pos.x, pos.y);
+    }
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPadPos(e);
+      padCtx.lineTo(pos.x, pos.y);
+      padCtx.stroke();
+    }
+    function endDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      sigDataUrl = sigPad.toDataURL('image/png');
+      updateOverlay();
+    }
+
+    sigPad.addEventListener('mousedown', startDraw);
+    sigPad.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    sigPad.addEventListener('touchstart', startDraw, { passive: false });
+    sigPad.addEventListener('touchmove', moveDraw, { passive: false });
+    sigPad.addEventListener('touchend', endDraw);
+
+    document.querySelectorAll('.ink-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        padCtx.strokeStyle = btn.dataset.color;
+      });
+    });
+
+    clearSigBtn.addEventListener('click', () => {
+      padCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+      sigDataUrl = null;
+      sigOverlay.style.display = 'none';
+    });
+
+    tabDraw.addEventListener('click', () => {
+      tabDraw.classList.add('active');
+      tabUpload.classList.remove('active');
+      drawSection.style.display = 'block';
+      uploadSection.style.display = 'none';
+    });
+
+    tabUpload.addEventListener('click', () => {
+      tabUpload.classList.add('active');
+      tabDraw.classList.remove('active');
+      uploadSection.style.display = 'block';
+      drawSection.style.display = 'none';
+    });
+
+    sigImgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        sigDataUrl = reader.result;
+        updateOverlay();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    dropArea.addEventListener('click', () => pdfInput.click());
+    pdfInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      baseFileName = file.name.replace(/\.pdf$/i, '');
+      dropTitle.textContent = `Selected: ${file.name}`;
+      pdfBytes = await file.arrayBuffer();
+      pdfJsDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
+      totalPages = pdfJsDoc.numPages;
+      currentPage = 1;
+      workspace.style.display = 'flex';
+      await renderPdfPage(currentPage);
+    });
+
+    async function renderPdfPage(num) {
+      const page = await pdfJsDoc.getPage(num);
+      const viewport = page.getViewport({ scale: 1.4 });
+      pdfCanvas.width = viewport.width;
+      pdfCanvas.height = viewport.height;
+      const ctx = pdfCanvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
+      updateOverlay();
+    }
+
+    prevPageBtn.addEventListener('click', () => {
+      if (currentPage > 1) { currentPage--; renderPdfPage(currentPage); }
+    });
+    nextPageBtn.addEventListener('click', () => {
+      if (currentPage < totalPages) { currentPage++; renderPdfPage(currentPage); }
+    });
+
+    previewStage.addEventListener('click', (e) => {
+      if (!sigDataUrl) {
+        statusMsg.textContent = 'First draw or upload your signature in Step 2!';
+        return;
+      }
+      statusMsg.textContent = '';
+      const rect = pdfCanvas.getBoundingClientRect();
+      sigNormX = Math.max(0, Math.min(0.85, (e.clientX - rect.left) / rect.width));
+      sigNormY = Math.max(0, Math.min(0.9, (e.clientY - rect.top) / rect.height));
+      updateOverlay();
+    });
+
+    sigSizeRange.addEventListener('input', (e) => {
+      sigWidthPx = parseInt(e.target.value, 10);
+      updateOverlay();
+    });
+
+    function updateOverlay() {
+      if (!sigDataUrl) return;
+      sigOverlay.src = sigDataUrl;
+      sigOverlay.style.display = 'block';
+      sigOverlay.style.width = `${sigWidthPx}px`;
+      sigOverlay.style.left = `${sigNormX * 100}%`;
+      sigOverlay.style.top = `${sigNormY * 100}%`;
+    }
+
+    downloadSignedBtn.addEventListener('click', async () => {
+      if (!pdfBytes || !sigDataUrl) {
+        statusMsg.textContent = 'Please select a PDF and draw/upload your signature first.';
+        return;
+      }
+      try {
+        downloadSignedBtn.disabled = true;
+        statusMsg.textContent = 'Embedding signature onto PDF...';
+
+        const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+        const pages = pdfDoc.getPages();
+        const targetPage = pages[currentPage - 1];
+        const { width: pageW, height: pageH } = targetPage.getSize();
+
+        const sigBytes = await fetch(sigDataUrl).then(r => r.arrayBuffer());
+        const isPng = sigDataUrl.startsWith('data:image/png');
+        const embeddedSig = isPng ? await pdfDoc.embedPng(sigBytes) : await pdfDoc.embedJpg(sigBytes);
+
+        const displayW = pdfCanvas.getBoundingClientRect().width || pdfCanvas.width;
+        const widthRatio = sigWidthPx / displayW;
+        const drawW = pageW * widthRatio;
+        const drawH = drawW * (embeddedSig.height / embeddedSig.width);
+
+        const pdfX = sigNormX * pageW;
+        const pdfY = pageH - (sigNormY * pageH) - drawH;
+
+        targetPage.drawImage(embeddedSig, {
+          x: Math.max(0, Math.min(pageW - drawW, pdfX)),
+          y: Math.max(0, Math.min(pageH - drawH, pdfY)),
+          width: drawW,
+          height: drawH
+        });
+
+        const signedBytes = await pdfDoc.save();
+        const blob = new Blob([signedBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseFileName}-signed.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        statusMsg.textContent = 'Done! Signed PDF downloaded.';
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = 'Error signing PDF. Ensure the document is not strictly encrypted.';
+      } finally {
+        downloadSignedBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
