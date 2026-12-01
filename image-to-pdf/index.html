@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to PDF Converter Free - JPG, PNG to PDF Online | A2Z PDF Editor</title>
+  <meta name="description" content="Convert JPG, PNG, and WebP photos into a clean single PDF document locally in your browser. Reorder images, choose A4 or Fit size, zero uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/image-to-pdf" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 580px; margin: 0 auto; }
+    .drop-area {
+      padding: 40px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .img-list { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .img-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 12px; gap: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    }
+    .img-left { display: flex; align-items: center; gap: 12px; overflow: hidden; }
+    .thumb {
+      width: 46px; height: 46px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .file-info { overflow: hidden; }
+    .file-name { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.78rem; color: var(--muted); }
+    .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .icon-btn:hover { background: rgba(99, 102, 241, 0.35); }
+    .icon-btn.del:hover { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; }
+    .settings-bar {
+      margin-top: 18px; display: none; gap: 12px; flex-wrap: wrap; align-items: center;
+    }
+    .page-select {
+      padding: 13px 16px; border-radius: 12px; background: rgba(255,255,255,0.06);
+      color: #fff; border: 1px solid var(--border); font-size: 0.94rem; font-weight: 600;
+      outline: none; flex: 1; min-width: 190px;
+    }
+    .page-select option { background: #141422; color: #fff; }
+    .action-bar { margin-top: 16px; display: none; gap: 12px; flex-wrap: wrap; }
+    .primary-btn {
+      flex: 2; min-width: 210px; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .secondary-btn {
+      flex: 1; min-width: 150px; padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,0.06);
+      color: var(--text); border: 1px solid var(--border); font-weight: 600; cursor: pointer;
+    }
+    .status-msg { margin-top: 14px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>Image to PDF Converter</h1>
+      <p>Convert JPG, PNG, and WebP images into a clean, print-ready PDF directly in your browser. Zero uploads.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong>Tap to Select Images or Drag &amp; Drop Here</strong>
+        <span>Supports JPG, PNG, WebP • Unlimited Photos • Instant PDF</span>
+        <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+      </div>
+
+      <div class="img-list" id="imgList"></div>
+
+      <div class="settings-bar" id="settingsBar">
+        <select id="pageSizeSelect" class="page-select" aria-label="PDF Page Size">
+          <option value="a4">A4 Page Size (Standard Print with Margin)</option>
+          <option value="fit">Fit to Original Image Size (No Border)</option>
+        </select>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <button class="secondary-btn" id="addMoreBtn">+ Add More Photos</button>
+        <button class="primary-btn" id="convertBtn">Convert &amp; Download PDF</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>How to Convert Photos to PDF on Mobile &amp; Desktop</h2>
+      <div class="feature-row">
+        <div>
+          <h3>1. Select &amp; Arrange Images</h3>
+          <p>Pick multiple photos from your gallery or computer and arrange their exact page order using the Up and Down buttons.</p>
+        </div>
+        <div>
+          <h3>2. Choose A4 or Original Size</h3>
+          <p>Generate a neat A4 document for assignments and forms, or match exact photo dimensions with zero cropping—100% locally in your browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const dropArea = document.getElementById('dropArea');
+    const imgInput = document.getElementById('imgInput');
+    const imgList = document.getElementById('imgList');
+    const settingsBar = document.getElementById('settingsBar');
+    const pageSizeSelect = document.getElementById('pageSizeSelect');
+    const actionBar = document.getElementById('actionBar');
+    const addMoreBtn = document.getElementById('addMoreBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let images = [];
+
+    dropArea.addEventListener('click', () => imgInput.click());
+    addMoreBtn.addEventListener('click', () => imgInput.click());
+
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.style.borderColor = '#ec4899'; });
+    dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)'; });
+    dropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)';
+      addImages(e.dataTransfer.files);
+    });
+
+    imgInput.addEventListener('change', (e) => {
+      addImages(e.target.files);
+      imgInput.value = '';
+    });
+
+    function addImages(files) {
+      for (const file of files) {
+        if (file.type.startsWith('image/')) {
+          images.push({ file, preview: URL.createObjectURL(file) });
+        }
+      }
+      renderList();
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function moveImg(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= images.length) return;
+      [images[index], images[target]] = [images[target], images[index]];
+      renderList();
+    }
+
+    function removeImg(index) {
+      URL.revokeObjectURL(images[index].preview);
+      images.splice(index, 1);
+      renderList();
+    }
+
+    function renderList() {
+      imgList.innerHTML = '';
+      statusMsg.textContent = '';
+      if (images.length === 0) {
+        settingsBar.style.display = 'none';
+        actionBar.style.display = 'none';
+        return;
+      }
+      settingsBar.style.display = 'flex';
+      actionBar.style.display = 'flex';
+
+      images.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'img-item';
+        div.innerHTML = `
+          <div class="img-left">
+            <img src="${item.preview}" class="thumb" alt="preview" />
+            <div class="file-info">
+              <div class="file-name">${idx + 1}. ${item.file.name}</div>
+              <div class="file-size">${formatBytes(item.file.size)}</div>
+            </div>
+          </div>
+          <div class="file-actions">
+            <button class="icon-btn" onclick="moveImg(${idx}, -1)" title="Move Up">&uarr;</button>
+            <button class="icon-btn" onclick="moveImg(${idx}, 1)" title="Move Down">&darr;</button>
+            <button class="icon-btn del" onclick="removeImg(${idx})" title="Remove">&times;</button>
+          </div>
+        `;
+        imgList.appendChild(div);
+      });
+    }
+
+    function fileToJpgOrPngBytes(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(async (blob) => {
+            if (!blob) return reject(new Error('Image conversion failed'));
+            resolve({
+              bytes: await blob.arrayBuffer(),
+              width: img.naturalWidth,
+              height: img.naturalHeight
+            });
+          }, 'image/jpeg', 0.92);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      if (images.length === 0) return;
+      const mode = pageSizeSelect.value;
+
+      try {
+        convertBtn.disabled = true;
+        const { PDFDocument } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+
+        for (let i = 0; i < images.length; i++) {
+          statusMsg.textContent = `Adding image ${i + 1} of ${images.length}...`;
+          const { bytes, width, height } = await fileToJpgOrPngBytes(images[i].file);
+          const embeddedImg = await pdfDoc.embedJpg(bytes);
+
+          if (mode === 'fit') {
+            const page = pdfDoc.addPage([width, height]);
+            page.drawImage(embeddedImg, { x: 0, y: 0, width, height });
+          } else {
+            const a4W = 595.28;
+            const a4H = 841.89;
+            const margin = 24;
+            const page = pdfDoc.addPage([a4W, a4H]);
+            const maxW = a4W - margin * 2;
+            const maxH = a4H - margin * 2;
+            const scale = Math.min(maxW / width, maxH / height);
+            const drawW = width * scale;
+            const drawH = height * scale;
+            page.drawImage(embeddedImg, {
+              x: (a4W - drawW) / 2,
+              y: (a4H - drawH) / 2,
+              width: drawW,
+              height: drawH
+            });
+          }
+        }
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'A2Z-Images-to-PDF.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+
+        statusMsg.textContent = 'Done! Your PDF has been downloaded.';
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = 'Error creating PDF from images.';
+      } finally {
+        convertBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
