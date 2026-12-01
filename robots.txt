@@ -1,5 +1,4 @@
-
 User-agent: *
 Allow: /
 
-Sitemap: https://a2z-pdf-editor.kumarankit3985.workers.dev/sitemap.xml
+Sitemap: https://a2z-pdf-editor.pages.dev/sitemap.xml
