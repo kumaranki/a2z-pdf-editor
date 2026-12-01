@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR PDF &amp; Image to Text Free - Extract Hindi &amp; English Text | A2Z PDF Editor</title>
+  <meta name="description" content="Extract selectable text from scanned PDFs and images locally in your browser using client-side OCR. Supports English &amp; Hindi with zero server uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/ocr-pdf" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    .drop-area {
+      padding: 40px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .controls-row {
+      margin-top: 22px; display: none; gap: 12px; flex-wrap: wrap; align-items: center;
+    }
+    .lang-select {
+      padding: 13px 16px; border-radius: 12px; background: rgba(255,255,255,0.06);
+      color: #fff; border: 1px solid var(--border); font-size: 0.95rem; font-weight: 600;
+      outline: none; flex: 1; min-width: 190px;
+    }
+    .lang-select option { background: #141422; color: #fff; }
+    .primary-btn {
+      flex: 2; min-width: 210px; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap { margin-top: 16px; display: none; }
+    .progress-bar-bg {
+      width: 100%; height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #ec4899); transition: width 0.25s;
+    }
+    .status-msg { margin-top: 10px; text-align: center; font-size: 0.9rem; color: #67e8f9; font-weight: 600; }
+    .output-box { margin-top: 22px; display: none; flex-direction: column; gap: 12px; }
+    .output-box textarea {
+      width: 100%; min-height: 240px; padding: 16px; border-radius: 12px;
+      background: rgba(10, 10, 18, 0.85); color: #f4f4f5; border: 1px solid var(--border);
+      font-family: inherit; font-size: 0.95rem; line-height: 1.6; resize: vertical; outline: none;
+    }
+    .output-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .secondary-btn {
+      flex: 1; min-width: 150px; padding: 12px 18px; border-radius: 12px;
+      background: rgba(255,255,255,0.07); color: #fff; border: 1px solid var(--border);
+      font-weight: 600; cursor: pointer;
+    }
+    .secondary-btn:hover { border-color: #818cf8; background: rgba(99, 102, 241, 0.2); }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>OCR PDF &amp; Image to Text</h1>
+      <p>Turn scanned PDFs, receipts, and photos into editable, searchable text right inside your browser. Zero server uploads.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong id="dropTitle">Tap to Select Scanned PDF or Image (JPG/PNG)</strong>
+        <span>Supports English, Hindi (हिन्दी), and Mixed Bilingual Documents</span>
+        <input type="file" id="fileInput" accept="application/pdf,image/png,image/jpeg,image/webp" hidden />
+      </div>
+
+      <div class="controls-row" id="controlsRow">
+        <select id="langSelect" class="lang-select" aria-label="OCR Language">
+          <option value="eng">English (Fast)</option>
+          <option value="hin">Hindi (हिन्दी)</option>
+          <option value="eng+hin">English + Hindi (Mixed)</option>
+        </select>
+        <button class="primary-btn" id="startOcrBtn">Extract Text Now</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="status-msg" id="statusMsg">Initializing OCR engine...</div>
+      </div>
+
+      <div class="output-box" id="outputBox">
+        <textarea id="extractedText" placeholder="Extracted text will appear here..."></textarea>
+        <div class="output-actions">
+          <button class="secondary-btn" id="copyBtn">Copy Extracted Text</button>
+          <button class="secondary-btn" id="downloadTxtBtn">Download as .TXT</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-content">
+      <h2>100% Private Client-Side OCR Scanner</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Scanned PDFs &amp; Photos</h3>
+          <p>Upload any non-selectable scanned PDF, invoice, book page, or smartphone photo and convert it into clean editable text in seconds.</p>
+        </div>
+        <div>
+          <h3>Zero Cloud Storage</h3>
+          <p>Optical Character Recognition runs directly inside your browser using WebAssembly—your confidential documents never leave your device.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const dropArea = document.getElementById('dropArea');
+    const dropTitle = document.getElementById('dropTitle');
+    const fileInput = document.getElementById('fileInput');
+    const controlsRow = document.getElementById('controlsRow');
+    const langSelect = document.getElementById('langSelect');
+    const startOcrBtn = document.getElementById('startOcrBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const statusMsg = document.getElementById
