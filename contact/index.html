@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us - A2Z PDF Editor</title>
+  <meta name="description" content="Contact Ankit and the A2Z PDF Editor team for feedback, bug reports, feature requests, or business inquiries." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/contact" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    .legal-wrap { max-width: 720px; margin: 40px auto; padding: 30px; border-radius: 18px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+    .legal-wrap h1 { font-size: 2rem; margin-bottom: 12px; background: linear-gradient(to right, #fff, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .legal-wrap p { color: var(--muted); line-height: 1.7; font-size: 0.96rem; margin-bottom: 16px; }
+    .contact-card { padding: 18px; border-radius: 12px; background: rgba(99,102,241,0.1); border: 1px solid rgba(129,140,248,0.35); margin-bottom: 20px; }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .form-grid input, .form-grid textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; outline: none;
+    }
+    .primary-btn { padding: 14px 22px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/privacy-policy">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="legal-wrap">
+      <h1>Contact Us</h1>
+      <p>Have a suggestion for a new PDF utility, spotted a bug, or want to connect with the founder? Send a message below or email us directly.</p>
+
+      <div class="contact-card">
+        <p style="margin:0; color:#fff;"><strong>Founder:</strong> Ankit</p>
+        <p style="margin:6px 0 0; color:#c7d2fe;"><strong>Email:</strong> support@a2zpdfeditor.com</p>
+      </div>
+
+      <form class="form-grid" id="contactForm">
+        <input type="text" id="senderName" placeholder="Your Name" required />
+        <input type="email" id="senderEmail" placeholder="Your Email Address" required />
+        <textarea id="senderMsg" rows="4" placeholder="Write your message, tool request, or feedback..." required></textarea>
+        <button type="submit" class="primary-btn">Send Message via Email App</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. | <a href="/about" style="color:var(--muted);">About</a> • <a href="/privacy-policy" style="color:var(--muted);">Privacy Policy</a> • <a href="/contact" style="color:var(--muted);">Contact</a></p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = encodeURIComponent(document.getElementById('senderName').value.trim());
+      const email = encodeURIComponent(document.getElementById('senderEmail').value.trim());
+      const msg = encodeURIComponent(document.getElementById('senderMsg').value.trim());
+      window.location.href = `mailto:support@a2zpdfeditor.com?subject=A2Z%20PDF%20Editor%20Inquiry%20from%20${name}&body=From:%20${name}%20(${email})%0A%0A${msg}`;
+    });
+  </script>
+</body>
+</html>
