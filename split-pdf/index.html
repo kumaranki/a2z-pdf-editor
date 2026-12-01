@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Split PDF Online Free - Extract Pages or Split All to ZIP | A2Z PDF Editor</title>
-  <meta name="description" content="Split PDF files online for free in your browser. Extract specific page ranges or burst all PDF pages into a single ZIP file with zero server uploads. Founded by Ankit." />
-  <link rel="canonical" href="https://a2zpdfeditor.com/split-pdf" />
+  <title>Split PDF Online Free - Extract Pages or Split PDF | A2Z PDF Editor</title>
+  <meta name="description" content="Split PDF files online for free in your browser. Extract specific page ranges or split every page into separate PDFs with zero server uploads." />
+  <link rel="canonical" href="https://a2z-pdf-editor.pages.dev/split-pdf" />
   <link rel="stylesheet" href="/assets/style.css" />
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -13,10 +13,10 @@
     .tool-header { text-align: center; padding: 42px 0 24px; }
     .tool-header h1 {
       font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
-      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      background: linear-gradient(to right, #ffffff, #c7d2fe);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .tool-header p { color: var(--muted); max-width: 580px; margin: 0 auto; }
+    .tool-header p { color: var(--muted); max-width: 580px; margin: 0 auto; font-size: 0.98rem; }
     .drop-area {
       padding: 40px 20px; text-align: center; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -25,27 +25,30 @@
     .drop-area span { font-size: 0.88rem; color: var(--muted); }
     .options-panel { margin-top: 24px; display: none; flex-direction: column; gap: 18px; }
     .file-badge {
-      padding: 12px 16px; border-radius: 12px; background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(129, 140, 248, 0.35); font-weight: 600; font-size: 0.95rem;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 12px 16px; border-radius: 12px; background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.35); font-size: 0.92rem;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .mode-option {
       padding: 14px 16px; border-radius: 12px; cursor: pointer;
-      display: flex; align-items: flex-start; gap: 10px; transition: border-color 0.2s;
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);
     }
-    .mode-option.active { border-color: #818cf8 !important; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
-    .mode-option input { margin-top: 4px; accent-color: #6366f1; }
+    .mode-option.active { border-color: #818cf8 !important; background: rgba(129,140,248,0.12); }
+    .mode-option input { margin-top: 4px; accent-color: #818cf8; }
     .range-box { display: flex; flex-direction: column; gap: 8px; }
-    .range-box label { font-size: 0.9rem; font-weight: 600; color: #e4e4e7; }
+    .range-box label { font-size: 0.9rem; font-weight: 600; color: #e2e8f0; }
     .range-box input {
-      width: 100%; padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; outline: none;
+      width: 100%; padding: 12px 16px; border-radius: 10px; font-size: 0.95rem;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.18); color: #fff;
     }
     .primary-btn {
-      width: 100%; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+      padding: 14px 28px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem;
+      cursor: pointer; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
     }
-    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .status-msg { margin-top: 14px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status-msg { text-align: center; margin-top: 14px; font-size: 0.92rem; color: #a5b4fc; }
   </style>
 </head>
 <body>
@@ -64,5 +67,203 @@
 
   <main class="container">
     <section class="tool-header">
-      <h1>Split PDF Pages</h1>
-      <p>
+      <h1>Split PDF &amp; Extract Pages</h1>
+      <p>Extract specific pages into a single PDF or burst every page into individual files—100% locally in your browser.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong>Tap to Select a PDF or Drag &amp; Drop Here</strong>
+        <span>Works offline • Zero server uploads • Instant extraction</span>
+        <input type="file" id="pdfInput" accept="application/pdf" hidden />
+      </div>
+
+      <div class="options-panel" id="optionsPanel">
+        <div class="file-badge">
+          <span id="fileName">document.pdf</span>
+          <strong id="pageCount">0 Pages</strong>
+        </div>
+
+        <div class="mode-grid">
+          <label class="mode-option active" id="modeRangeCard">
+            <input type="radio" name="splitMode" value="range" checked />
+            <div>
+              <strong>Extract Specific Pages</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">Combine chosen pages/ranges into one PDF</div>
+            </div>
+          </label>
+          <label class="mode-option" id="modeAllCard">
+            <input type="radio" name="splitMode" value="all" />
+            <div>
+              <strong>Split Every Page (ZIP)</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">Save each page as a separate PDF in a ZIP</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="range-box" id="rangeBox">
+          <label for="pageRange">Enter Page Numbers or Ranges (e.g. 1, 3, 5-8):</label>
+          <input type="text" id="pageRange" placeholder="e.g. 1-3, 5" />
+        </div>
+
+        <button class="primary-btn" id="splitBtn">Split &amp; Download</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>How to Split a PDF or Extract Specific Pages</h2>
+      <p>Large PDF reports, e-books, and scanned booklets often contain dozens of unnecessary pages when you only need a single certificate, receipt, or chapter. Our free Split PDF tool lets you extract exact page numbers or custom page ranges cleanly in seconds.</p>
+
+      <div class="feature-row">
+        <div>
+          <h3>Step-by-Step Guide</h3>
+          <ol style="padding-left:18px; color:var(--muted); line-height:1.7;">
+            <li><strong>Choose Your PDF:</strong> Select the source PDF file from your device storage.</li>
+            <li><strong>Enter Page Numbers:</strong> Type individual pages (e.g., <code>1, 4, 7</code>) or ranges (e.g., <code>2-5</code>) that you want to extract.</li>
+            <li><strong>Extract &amp; Save:</strong> Click the split button to generate a brand-new PDF containing only your chosen pages.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Why Use Our PDF Splitter?</h3>
+          <ul style="padding-left:18px; color:var(--muted); line-height:1.7;">
+            <li><strong>Instant Local Extraction:</strong> Zero upload wait time, even for 100+ page documents.</li>
+            <li><strong>Flexible Page Selection:</strong> Combine single pages and ranges in a single extraction pass.</li>
+            <li><strong>Completely Free:</strong> No daily task caps, subscriptions, or branded watermarks.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px;">Frequently Asked Questions (FAQs)</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Can I extract non-consecutive pages into one PDF?</h3>
+          <p>Yes. Simply separate page numbers and ranges with commas—such as <code>1, 3, 8-10</code>—and the tool will assemble those exact pages in order.</p>
+        </div>
+        <div>
+          <h3>Will splitting alter my original PDF file?</h3>
+          <p>No. Your original file remains untouched on your device while a new extracted copy is downloaded to your Downloads folder.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p style="margin-bottom:8px;">
+        <a href="/about" style="color:var(--muted); margin:0 10px;">About Us</a> |
+        <a href="/privacy-policy" style="color:var(--muted); margin:0 10px;">Privacy Policy</a> |
+        <a href="/contact" style="color:var(--muted); margin:0 10px;">Contact Us</a>
+      </p>
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const { PDFDocument } = PDFLib;
+    const dropArea = document.getElementById('dropArea');
+    const pdfInput = document.getElementById('pdfInput');
+    const optionsPanel = document.getElementById('optionsPanel');
+    const fileNameEl = document.getElementById('fileName');
+    const pageCountEl = document.getElementById('pageCount');
+    const rangeBox = document.getElementById('rangeBox');
+    const pageRangeInput = document.getElementById('pageRange');
+    const splitBtn = document.getElementById('splitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let loadedBytes = null;
+    let totalPages = 0;
+    let baseName = 'split';
+
+    dropArea.addEventListener('click', () => pdfInput.click());
+    pdfInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      baseName = file.name.replace(/\.pdf$/i, '');
+      fileNameEl.textContent = file.name;
+      statusMsg.textContent = 'Reading PDF...';
+      loadedBytes = await file.arrayBuffer();
+      const doc = await PDFDocument.load(loadedBytes);
+      totalPages = doc.getPageCount();
+      pageCountEl.textContent = totalPages + (totalPages === 1 ? ' Page' : ' Pages');
+      pageRangeInput.value = totalPages > 1 ? '1-' + Math.min(2, totalPages) : '1';
+      optionsPanel.style.display = 'flex';
+      statusMsg.textContent = '';
+    });
+
+    document.querySelectorAll('input[name="splitMode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById('modeRangeCard').classList.toggle('active', radio.value === 'range');
+        document.getElementById('modeAllCard').classList.toggle('active', radio.value === 'all');
+        rangeBox.style.display = radio.value === 'range' ? 'flex' : 'none';
+      });
+    });
+
+    function parsePageRange(str, max) {
+      const indices = [];
+      str.split(',').forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (clean.includes('-')) {
+          const [s, e] = clean.split('-').map(n => parseInt(n.trim(), 10));
+          if (!isNaN(s) && !isNaN(e)) {
+            for (let i = Math.max(1, s); i <= Math.min(max, e); i++) indices.push(i - 1);
+          }
+        } else {
+          const num = parseInt(clean, 10);
+          if (!isNaN(num) && num >= 1 && num <= max) indices.push(num - 1);
+        }
+      });
+      return [...new Set(indices)];
+    }
+
+    splitBtn.addEventListener('click', async () => {
+      if (!loadedBytes) return;
+      splitBtn.disabled = true;
+      statusMsg.textContent = 'Processing PDF locally...';
+      try {
+        const srcDoc = await PDFDocument.load(loadedBytes);
+        const mode = document.querySelector('input[name="splitMode"]:checked').value;
+
+        if (mode === 'range') {
+          const pages = parsePageRange(pageRangeInput.value, totalPages);
+          if (!pages.length) {
+            statusMsg.textContent = 'Please enter valid page numbers between 1 and ' + totalPages;
+            splitBtn.disabled = false;
+            return;
+          }
+          const newDoc = await PDFDocument.create();
+          const copied = await newDoc.copyPages(srcDoc, pages);
+          copied.forEach(p => newDoc.addPage(p));
+          const bytes = await newDoc.save();
+          triggerDownload(new Blob([bytes], { type: 'application/pdf' }), baseName + '-extracted.pdf');
+          statusMsg.textContent = 'Done! Extracted ' + pages.length + ' page(s).';
+        } else {
+          const zip = new JSZip();
+          for (let i = 0; i < totalPages; i++) {
+            const singleDoc = await PDFDocument.create();
+            const [copiedPage] = await singleDoc.copyPages(srcDoc, [i]);
+            singleDoc.addPage(copiedPage);
+            const bytes = await singleDoc.save();
+            zip.file(`${baseName}-page-${i + 1}.pdf`, bytes);
+          }
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          triggerDownload(zipBlob, baseName + '-split-pages.zip');
+          statusMsg.textContent = 'Done! All ' + totalPages + ' pages saved in ZIP.';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Error splitting PDF: ' + err.message;
+      }
+      splitBtn.disabled = false;
+    });
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
