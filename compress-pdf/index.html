@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compress PDF Online Free - Reduce PDF File Size Locally | A2Z PDF Editor</title>
+  <meta name="description" content="Reduce PDF file size online for free in your browser without losing clarity. Perfect for government portals, jobs, and emails. Zero server uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/compress-pdf" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 580px; margin: 0 auto; }
+    .drop-area {
+      padding: 40px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .options-panel { margin-top: 24px; display: none; flex-direction: column; gap: 18px; }
+    .file-badge {
+      padding: 12px 16px; border-radius: 12px; background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.35); font-weight: 600; font-size: 0.95rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .mode-option {
+      padding: 14px 16px; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; transition: border-color 0.2s;
+    }
+    .mode-option.active { border-color: #818cf8 !important; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
+    .mode-option input { margin-top: 4px; accent-color: #6366f1; }
+    .primary-btn {
+      width: 100%; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .result-card {
+      display: none; padding: 16px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+      text-align: center;
+    }
+    .status-msg { margin-top: 14px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>Compress PDF File Size</h1>
+      <p>Shrink heavy PDF documents locally in your browser for forms, emails, and portals. Zero server uploads.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong>Tap to Select a PDF File or Drag &amp; Drop</strong>
+        <span>100% Client-Side Optimization • Adjustable Compression Levels</span>
+        <input type="file" id="pdfInput" accept="application/pdf" hidden />
+      </div>
+
+      <div class="options-panel" id="optionsPanel">
+        <div class="file-badge">
+          <span id="fileNameLabel">document.pdf</span>
+          <span id="origSizeLabel" style="color:#67e8f9;">0 MB</span>
+        </div>
+
+        <div class="mode-grid" id="levelGrid">
+          <label class="mode-option" data-scale="1.5" data-quality="0.80">
+            <input type="radio" name="compLevel" value="low" />
+            <div>
+              <strong>Light Compression</strong>
+              <p style="font-size:0.82rem; color:var(--muted); margin-top:3px;">High visual sharpness with moderate file size reduction.</p>
+            </div>
+          </label>
+
+          <label class="mode-option active" data-scale="1.2" data-quality="0.62">
+            <input type="radio" name="compLevel" value="med" checked />
+            <div>
+              <strong>Balanced (Recommended)</strong>
+              <p style="font-size:0.82rem; color:var(--muted); margin-top:3px;">Best balance of readable text and compact size for portals.</p>
+            </div>
+          </label>
+
+          <label class="mode-option" data-scale="0.95" data-quality="0.45">
+            <input type="radio" name="compLevel" value="high" />
+            <div>
+              <strong>Strong Compression</strong>
+              <p style="font-size:0.82rem; color:var(--muted); margin-top:3px;">Maximum size reduction for strict KB/MB upload limits.</p>
+            </div>
+          </label>
+        </div>
+
+        <button class="primary-btn" id="compressBtn">Compress &amp; Download PDF</button>
+
+        <div class="result-card" id="resultCard">
+          <p id="resultText" style="font-weight:700; color:#6ee7b7; font-size:0.98rem;"></p>
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>Why Compress PDFs Locally with A2Z PDF Editor?</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Safe for IDs &amp; Certificates</h3>
+          <p>Government forms and job portals often require small PDF sizes. Compress Aadhaar, marksheets, or invoices directly on your device without exposing private data online.</p>
+        </div>
+        <div>
+          <h3>Smart Page Optimization</h3>
+          <p>Each page is re-encoded cleanly inside your browser memory so you get an instant download with clear size savings.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const dropArea = document.getElementById('dropArea');
+    const pdfInput = document.getElementById('pdfInput');
+    const optionsPanel = document.getElementById('optionsPanel');
+    const fileNameLabel = document.getElementById('fileNameLabel');
+    const origSizeLabel = document.getElementById('origSizeLabel');
+    const compressBtn = document.getElementById('compressBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const resultCard = document.getElementById('resultCard');
+    const resultText = document.getElementById('resultText');
+
+    let selectedFile = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    dropArea.addEventListener('click', () => pdfInput.click());
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.style.borderColor = '#ec4899'; });
+    dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)'; });
+    dropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)';
+      if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+    });
+
+    pdfInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) selectFile(e.target.files[0]);
+    });
+
+    document.querySelectorAll('.mode-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.mode-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        opt.querySelector('input').checked = true;
+      });
+    });
+
+    function selectFile(file) {
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        statusMsg.textContent = 'Please select a valid PDF file.';
+        return;
+      }
+      selectedFile = file;
+      fileNameLabel.textContent = file.name;
+      origSizeLabel.textContent = `Original: ${formatBytes(file.size)}`;
+      optionsPanel.style.display = 'flex';
+      resultCard.style.display = 'none';
+      statusMsg.textContent = '';
+    }
+
+    compressBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      const activeOpt = document.querySelector('.mode-option.active');
+      const scale = parseFloat(activeOpt.dataset.scale);
+      const quality = parseFloat(activeOpt.dataset.quality);
+
+      try {
+        compressBtn.disabled = true;
+        resultCard.style.display = 'none';
+        const arrayBuffer = await selectedFile.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const total = pdf.numPages;
+
+        const outPdf = await PDFLib.PDFDocument.create();
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        for (let i = 1; i <= total; i++) {
+          statusMsg.textContent = `Compressing page ${i} of ${total}...`;
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const jpgDataUrl = canvas.toDataURL('image/jpeg', quality);
+          const jpgBytes = await fetch(jpgDataUrl).then(r => r.arrayBuffer());
+          const jpgImage = await outPdf.embedJpg(jpgBytes);
+
+          const origViewport = page.getViewport({ scale: 1 });
+          const newPage = outPdf.addPage([origViewport.width, origViewport.height]);
+          newPage.drawImage(jpgImage, {
+            x: 0,
+            y: 0,
+            width: origViewport.width,
+            height: origViewport.height
+          });
+        }
+
+        const compressedBytes = await outPdf.save();
+        const newSize = compressedBytes.byteLength;
+        const savedPct = Math.max(0, Math.round(((selectedFile.size - newSize) / selectedFile.size) * 100));
+
+        const blob = new Blob([compressedBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = selectedFile.name.replace(/\.pdf$/i, '') + '-compressed.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+
+        statusMsg.textContent = '';
+        resultCard.style.display = 'block';
+        resultText.textContent = `Compressed: ${formatBytes(selectedFile.size)} → ${formatBytes(newSize)} (${savedPct}% smaller)`;
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = 'Error compressing PDF. Ensure the file is not password-locked.';
+      } finally {
+        compressBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
