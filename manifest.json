@@ -1,0 +1,18 @@
+{
+  "name": "A2Z PDF Editor",
+  "short_name": "A2Z PDF",
+  "description": "100% Free, Private, Client-Side PDF & Utility Tools. Founded by Ankit.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090f",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
