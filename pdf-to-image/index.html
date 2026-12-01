@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Image Converter Free - Convert PDF Pages to JPG &amp; PNG | A2Z PDF Editor</title>
+  <meta name="description" content="Convert PDF pages into high-resolution JPG or PNG images free in your browser. Download individual pages or all images in a ZIP file with zero server uploads. Founded by Ankit." />
+  <link rel="canonical" href="https://a2zpdfeditor.com/pdf-to-image" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    .tool-header { text-align: center; padding: 42px 0 24px; }
+    .tool-header h1 {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #fbcfe8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .tool-header p { color: var(--muted); max-width: 580px; margin: 0 auto; }
+    .drop-area {
+      padding: 40px 20px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .drop-area strong { font-size: 1.1rem; color: #ffffff; }
+    .drop-area span { font-size: 0.88rem; color: var(--muted); }
+    .controls-row {
+      margin-top: 22px; display: none; gap: 12px; flex-wrap: wrap; align-items: center;
+    }
+    .format-select {
+      padding: 13px 16px; border-radius: 12px; background: rgba(255,255,255,0.06);
+      color: #fff; border: 1px solid var(--border); font-size: 0.94rem; font-weight: 600;
+      outline: none; flex: 1; min-width: 170px;
+    }
+    .format-select option { background: #141422; color: #fff; }
+    .primary-btn {
+      flex: 2; min-width: 210px; padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status-msg { margin-top: 14px; text-align: center; font-size: 0.92rem; color: #67e8f9; font-weight: 600; }
+    .zip-bar { margin-top: 18px; display: none; }
+    .zip-btn {
+      width: 100%; padding: 14px 20px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      border: none; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .pages-grid {
+      margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px;
+    }
+    .page-card {
+      padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
+    }
+    .page-card img {
+      width: 100%; border-radius: 8px; background: #fff; border: 1px solid var(--border);
+    }
+    .page-card-footer {
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    }
+    .dl-single {
+      padding: 6px 12px; border-radius: 8px; background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.4); font-weight: 600;
+      text-decoration: none; cursor: pointer; font-size: 0.82rem;
+    }
+    .dl-single:hover { background: #6366f1; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="/" class="brand">A2Z <span>PDF Editor</span></a>
+      <nav class="nav-links">
+        <a href="/merge-pdf">Merge</a>
+        <a href="/split-pdf">Split</a>
+        <a href="/compress-pdf">Compress</a>
+        <a href="/ocr-pdf">OCR PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-header">
+      <h1>PDF to Image Converter</h1>
+      <p>Turn every PDF page into crisp JPG or PNG images directly in your browser. Download single pages or a ZIP bundle.</p>
+    </section>
+
+    <section class="tool-box">
+      <div class="drop-area" id="dropArea">
+        <strong id="dropTitle">Tap to Select a PDF File or Drag &amp; Drop</strong>
+        <span>High-Resolution Rendering • JPG &amp; PNG Support • Zero Server Uploads</span>
+        <input type="file" id="pdfInput" accept="application/pdf" hidden />
+      </div>
+
+      <div class="controls-row" id="controlsRow">
+        <select id="formatSelect" class="format-select" aria-label="Image Format">
+          <option value="image/jpeg">JPG Format (Compact &amp; Fast)</option>
+          <option value="image/png">PNG Format (Lossless Sharpness)</option>
+        </select>
+        <button class="primary-btn" id="convertBtn">Convert PDF to Images</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+
+      <div class="zip-bar" id="zipBar">
+        <button class="zip-btn" id="downloadZipBtn">Download All Images as ZIP</button>
+      </div>
+
+      <div class="pages-grid" id="pagesGrid"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>Convert PDF Pages to JPG or PNG Locally</h2>
+      <div class="feature-row">
+        <div>
+          <h3>Crisp 2x HD Quality</h3>
+          <p>Every PDF page is rendered at high resolution so text, charts, and signatures stay sharp when shared on WhatsApp, Instagram, or portals.</p>
+        </div>
+        <div>
+          <h3>Single Page or Bulk ZIP</h3>
+          <p>Preview all pages right on your screen, save a specific page with one tap, or download the entire document as a single ZIP archive.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>A2Z PDF Editor</strong> — Founded by Ankit. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const dropArea = document.getElementById('dropArea');
+    const dropTitle = document.getElementById('dropTitle');
+    const pdfInput = document.getElementById('pdfInput');
+    const controlsRow = document.getElementById('controlsRow');
+    const formatSelect = document.getElementById('formatSelect');
+    const convertBtn = document.getElementById('convertBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const zipBar = document.getElementById('zipBar');
+    const downloadZipBtn = document.getElementById('downloadZipBtn');
+    const pagesGrid = document.getElementById('pagesGrid');
+
+    let selectedFile = null;
+    let renderedImages = [];
+
+    dropArea.addEventListener('click', () => pdfInput.click());
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.style.borderColor = '#ec4899'; });
+    dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)'; });
+    dropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropArea.style.borderColor = 'rgba(129, 140, 248, 0.5)';
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    pdfInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        statusMsg.textContent = 'Please select a valid PDF file.';
+        return;
+      }
+      selectedFile = file;
+      dropTitle.textContent = `Selected: ${file.name}`;
+      controlsRow.style.display = 'flex';
+      zipBar.style.display = 'none';
+      pagesGrid.innerHTML = '';
+      statusMsg.textContent = '';
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      const mime = formatSelect.value;
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+      const baseName = selectedFile.name.replace(/\.pdf$/i, '');
+
+      try {
+        convertBtn.disabled = true;
+        pagesGrid.innerHTML = '';
+        zipBar.style.display = 'none';
+        renderedImages = [];
+
+        const arrayBuffer = await selectedFile.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const total = pdf.numPages;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        for (let i = 1; i <= total; i++) {
+          statusMsg.textContent = `Rendering page ${i} of ${total}...`;
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 2.0 });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const dataUrl = canvas.toDataURL(mime, 0.92);
+          const fileName = `${baseName}-page-${i}.${ext}`;
+          renderedImages.push({ fileName, dataUrl });
+
+          const card = document.createElement('div');
+          card.className = 'page-card';
+          card.innerHTML = `
+            <img src="${dataUrl}" alt="Page ${i}" />
+            <div class="page-card-footer">
+              <span style="color:var(--muted); font-weight:600;">Page ${i}</span>
+              <a href="${dataUrl}" download="${fileName}" class="dl-single">Download</a>
+            </div>
+          `;
+          pagesGrid.appendChild(card);
+        }
+
+        statusMsg.textContent = `Done! ${total} page${total > 1 ? 's' : ''} converted to ${ext.toUpperCase()}.`;
+        if (renderedImages.length > 0) {
+          zipBar.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = 'Error converting PDF. Ensure the file is not strictly password-locked.';
+      } finally {
+        convertBtn.disabled = false;
+      }
+    });
+
+    downloadZipBtn.addEventListener('click', async () => {
+      if (renderedImages.length === 0) return;
+      downloadZipBtn.disabled = true;
+      downloadZipBtn.textContent = 'Creating ZIP...';
+      try {
+        const zip = new JSZip();
+        for (const item of renderedImages) {
+          const base64Data = item.dataUrl.split(',')[1];
+          zip.file(item.fileName, base64Data, { base64: true });
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (selectedFile ? selectedFile.name.replace(/\.pdf$/i, '') : 'pdf-images') + '.zip';
+        a.click();
+        URL.revokeObjectURL(url);
+      } finally {
+        downloadZipBtn.disabled = false;
+        downloadZipBtn.textContent = 'Download All Images as ZIP';
+      }
+    });
+  </script>
+</body>
+</html>
